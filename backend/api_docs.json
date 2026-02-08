@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "Task Management API",
+    "description": "API documentation for the Agile Task Management System"
+  },
+  "endpoints": [
+    {
+      "name": "Register User",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "body": {
+        "username": "johndoe",
+        "email": "john@example.com",
+        "password": "password123"
+      },
+      "response": {
+        "success": true,
+        "token": "JWT_TOKEN_HERE",
+        "user": {
+          "id": 1,
+          "username": "johndoe",
+          "email": "john@example.com"
+        }
+      }
+    },
+    {
+      "name": "Login User",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "body": {
+        "email": "john@example.com",
+        "password": "password123"
+      },
+      "response": {
+        "success": true,
+        "token": "JWT_TOKEN_HERE",
+        "user": {
+          "id": 1,
+          "username": "johndoe",
+          "email": "john@example.com"
+        }
+      }
+    },
+    {
+      "name": "Create Board",
+      "method": "POST",
+      "path": "/api/boards",
+      "headers": {
+        "Authorization": "Bearer JWT_TOKEN"
+      },
+      "body": {
+        "name": "Project Alpha"
+      },
+      "response": {
+        "success": true,
+        "data": {
+          "id": 1,
+          "name": "Project Alpha",
+          "owner_id": 1
+        }
+      }
+    },
+    {
+      "name": "Get User Boards",
+      "method": "GET",
+      "path": "/api/boards",
+      "headers": {
+        "Authorization": "Bearer JWT_TOKEN"
+      },
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "id": 1,
+            "name": "Project Alpha",
+            "owner_id": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "Get Board Columns",
+      "method": "GET",
+      "path": "/api/boards/1/columns",
+      "headers": {
+        "Authorization": "Bearer JWT_TOKEN"
+      },
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "id": 1,
+            "name": "To Do",
+            "position": 1
+          },
+          {
+            "id": 2,
+            "name": "In Progress",
+            "position": 2
+          },
+          {
+            "id": 3,
+            "name": "Completed",
+            "position": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create Task",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+        "Authorization": "Bearer JWT_TOKEN"
+      },
+      "body": {
+        "column_id": 1,
+        "title": "Fix bug #123",
+        "description": "Minor fix in the auth flow",
+        "assigned_to": 1
+      },
+      "response": {
+        "success": true,
+        "data": {
+          "id": 1,
+          "column_id": 1,
+          "title": "Fix bug #123",
+          "position": 1,
+          "is_completed": false
+        }
+      }
+    },
+    {
+      "name": "Move Task",
+      "method": "PUT",
+      "path": "/api/tasks/1/move",
+      "headers": {
+        "Authorization": "Bearer JWT_TOKEN"
+      },
+      "body": {
+        "column_id": 2,
+        "position": 1
+      },
+      "response": {
+        "success": true,
+        "data": {
+          "id": 1,
+          "column_id": 2,
+          "position": 1
+        }
+      }
+    }
+  ]
+}
