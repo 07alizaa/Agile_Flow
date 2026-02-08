@@ -81,7 +81,7 @@ export const Register = () => {
               </div>
             </div>
             <div className="flex flex-col">
-              <span className="text-3xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">TaskFlow</span>
+              <span className="text-3xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
               <span className="text-sm text-slate-600 font-medium">Project Management</span>
             </div>
           </div>
@@ -94,7 +94,7 @@ export const Register = () => {
               </span>
             </h1>
             <p className="text-lg text-slate-600 mb-8 max-w-lg">
-              Join thousands of teams who use TaskFlow to organize work, collaborate efficiently, and achieve more.
+              Join thousands of teams who use Agile Flow to organize work, collaborate efficiently, and achieve more.
             </p>
           </div>
 
@@ -126,7 +126,7 @@ export const Register = () => {
               </div>
             </div>
             <p className="text-slate-700 italic">
-              "TaskFlow completely transformed how our team collaborates. The onboarding was seamless and we saw results immediately."
+              "Agile Flow completely transformed how our team collaborates. The onboarding was seamless and we saw results immediately."
             </p>
           </div>
         </div>
@@ -147,7 +147,7 @@ export const Register = () => {
                     <Sparkles className="text-white" size={24} />
                   </div>
                   <div className="flex flex-col items-start">
-                    <span className="text-2xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">TaskFlow</span>
+                    <span className="text-2xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
                     <span className="text-xs text-slate-500">Project Management</span>
                   </div>
                 </div>
@@ -414,16 +414,7 @@ export const Register = () => {
         </div>
       </div>
 
-      {/* CSS for floating animation */}
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          50% { transform: translateY(-20px) rotate(5deg); }
-        }
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-      `}</style>
+
     </div>
   );
 };

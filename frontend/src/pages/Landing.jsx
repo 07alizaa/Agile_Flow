@@ -51,7 +51,7 @@ export const Landing = () => {
     {
       name: 'Sarah Chen',
       role: 'Product Manager @ TechCorp',
-      content: 'TaskFlow transformed how our remote team collaborates. Productivity is up 40%!',
+      content: 'Agile Flow transformed how our remote team collaborates. Productivity is up 40%!',
       avatar: 'SC',
       color: 'from-coral to-rose'
     },
@@ -95,7 +95,7 @@ export const Landing = () => {
                 </div>
               </div>
               <div className="flex flex-col">
-                <span className="text-2xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">TaskFlow</span>
+                <span className="text-2xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
                 <span className="text-xs text-slate-600 font-medium">Project Management</span>
               </div>
             </div>
@@ -317,7 +317,7 @@ export const Landing = () => {
               Loved by teams at
             </h2>
             <p className="text-xl text-slate-600">
-              Join thousands of productive teams who trust TaskFlow
+              Join thousands of productive teams who trust Agile Flow
             </p>
           </div>
 
@@ -404,7 +404,7 @@ export const Landing = () => {
                 <Sparkles className="text-white" size={22} />
               </div>
               <div>
-                <span className="text-xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">TaskFlow</span>
+                <span className="text-xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
                 <div className="text-xs text-slate-500">Project Management Redefined</div>
               </div>
             </div>

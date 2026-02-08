@@ -1,7 +1,7 @@
 import { Modal } from '../ui/Modal';
 import { TaskForm } from './TaskForm';
 
-export const TaskModal = ({ isOpen, onClose, task, columns, onSave, onDelete }) => {
+export const TaskModal = ({ isOpen, onClose, task, columns, defaultColumnId, onSave, onDelete }) => {
   return (
     <Modal
       isOpen={isOpen}
@@ -12,6 +12,7 @@ export const TaskModal = ({ isOpen, onClose, task, columns, onSave, onDelete }) 
       <TaskForm
         initialData={task}
         columns={columns}
+        defaultColumnId={defaultColumnId}
         onSubmit={onSave}
         onCancel={onClose}
         onDelete={onDelete}
@@ -19,3 +20,4 @@ export const TaskModal = ({ isOpen, onClose, task, columns, onSave, onDelete }) 
     </Modal>
   );
 };
+

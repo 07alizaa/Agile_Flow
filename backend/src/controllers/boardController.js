@@ -32,13 +32,18 @@ exports.createBoard = async (req, res, next) => {
       );
 
       // 3. Add default columns
-      const defaultColumns = ['To Do', 'In Progress', 'Completed'];
+      const defaultColumns = [
+        { name: 'To Do', description: 'Tasks that are ready to be started' },
+        { name: 'In Progress', description: 'Tasks currently being worked on' },
+        { name: 'Completed', description: 'Tasks that have been finished' }
+      ];
       for (let i = 0; i < defaultColumns.length; i++) {
         await client.query(
-          'INSERT INTO columns (board_id, name, position) VALUES ($1, $2, $3)',
-          [newBoard.id, defaultColumns[i], i + 1]
+          'INSERT INTO columns (board_id, name, position, description) VALUES ($1, $2, $3, $4)',
+          [newBoard.id, defaultColumns[i].name, i + 1, defaultColumns[i].description]
         );
       }
+
 
       await client.query('COMMIT');
 

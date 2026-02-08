@@ -10,7 +10,11 @@ export const Boards = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newBoardName, setNewBoardName] = useState('');
+  const [newBoardDescription, setNewBoardDescription] = useState('');
+  const [editingBoard, setEditingBoard] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -28,22 +32,53 @@ export const Boards = () => {
     }
   };
 
-  const handleCreateBoard = async (e) => {
+  const handleSaveBoard = async (e) => {
     e.preventDefault();
-    if (!newBoardName.trim()) return;
+    // Use newBoardName and newBoardDescription from state, which are updated by input fields
+    const boardName = newBoardName;
+    const boardDesc = newBoardDescription;
+
+    if (!boardName.trim()) return;
 
     setSubmitting(true);
     try {
-      await API.post('/boards', { name: newBoardName });
-      setNewBoardName('');
+      if (editingBoard) {
+        await API.put(`/boards/${editingBoard.id}`, {
+          name: boardName,
+          description: boardDesc
+        });
+        setEditingBoard(null);
+      } else {
+        await API.post('/boards', {
+          name: newBoardName,
+          description: newBoardDescription
+        });
+        setNewBoardName('');
+        setNewBoardDescription('');
+      }
       setIsModalOpen(false);
       fetchBoards();
     } catch (error) {
-      console.error('Failed to create board', error);
+      console.error('Failed to save board', error);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleOpenEdit = (board) => {
+    setEditingBoard(board);
+    setNewBoardName(board.name);
+    setNewBoardDescription(board.description || '');
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingBoard(null);
+    setNewBoardName('');
+    setNewBoardDescription('');
+  };
+
 
   const handleDeleteBoard = async (id) => {
     if (!window.confirm('Are you sure you want to delete this board?')) return;
@@ -87,7 +122,7 @@ export const Boards = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <Button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 shadow-xl">
+        <Button onClick={() => { setEditingBoard(null); setIsModalOpen(true); }} className="flex items-center gap-2 shadow-xl">
           <Plus size={20} />
           <span>New Board</span>
         </Button>
@@ -105,8 +140,10 @@ export const Boards = () => {
               key={board.id}
               board={board}
               onDelete={handleDeleteBoard}
+              onEdit={() => handleOpenEdit(board)}
             />
           ))
+
         ) : (
           <div className="col-span-full py-20 text-center border-2 border-dashed border-coral/20 rounded-3xl bg-gradient-to-br from-cream/30 to-white">
             <div className="w-20 h-20 bg-gradient-to-br from-sunset to-coral rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
@@ -132,10 +169,10 @@ export const Boards = () => {
 
       <Modal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title="Create New Board"
+        onClose={handleCloseModal}
+        title={editingBoard ? "Edit Board" : "Create New Board"}
       >
-        <form onSubmit={handleCreateBoard} className="space-y-6">
+        <form onSubmit={handleSaveBoard} className="space-y-6">
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-3">Board Name</label>
             <input
@@ -148,19 +185,29 @@ export const Boards = () => {
               autoFocus
             />
           </div>
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-3">Description</label>
+            <textarea
+              placeholder="What is this board about?"
+              className="w-full px-4 py-3.5 border-2 border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/20 focus:border-coral transition-all min-h-[100px] resize-none"
+              value={newBoardDescription}
+              onChange={(e) => setNewBoardDescription(e.target.value)}
+            />
+          </div>
+
           <div className="flex gap-3 pt-2">
             <Button
               type="submit"
               className="flex-1"
               loading={submitting}
             >
-              Create Board
+              {editingBoard ? "Save Changes" : "Create Board"}
             </Button>
             <Button
               type="button"
               variant="secondary"
               className="flex-1"
-              onClick={() => setIsModalOpen(false)}
+              onClick={handleCloseModal}
             >
               Cancel
             </Button>

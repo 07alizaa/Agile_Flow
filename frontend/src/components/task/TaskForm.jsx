@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../ui/Button';
 
-export const TaskForm = ({ initialData, columns = [], onSubmit, onCancel, onDelete }) => {
+export const TaskForm = ({ initialData, columns = [], defaultColumnId, onSubmit, onCancel, onDelete }) => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -20,9 +20,13 @@ export const TaskForm = ({ initialData, columns = [], onSubmit, onCancel, onDele
         priority: initialData.priority || 'medium',
       });
     } else if (columns.length > 0 && !formData.column_id) {
-      setFormData(prev => ({ ...prev, column_id: columns[0].id }));
+      setFormData(prev => ({
+        ...prev,
+        column_id: defaultColumnId || columns[0].id
+      }));
     }
-  }, [initialData, columns]);
+  }, [initialData, columns, defaultColumnId]);
+
 
   const handleSubmit = (e) => {
     e.preventDefault();

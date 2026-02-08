@@ -5,9 +5,10 @@ const db = require('../config/db');
 // @access  Private
 exports.updateColumn = async (req, res, next) => {
   const { id } = req.params;
-  const { name, title, position } = req.body;
+  const { name, title, position, description } = req.body;
   const columnName = name || title;
   const userId = req.user.id;
+
 
   try {
     // 1. Check access
@@ -26,7 +27,9 @@ exports.updateColumn = async (req, res, next) => {
     let idx = 1;
 
     if (columnName !== undefined) { updates.push(`name = $${idx++}`); values.push(columnName); }
-    if (position !== undefined) { updates.push(`position = $${idx++}`); values.push(position); }
+    if (position !== undefined) { updates.push(`position = $${idx++}`); values.push(parseInt(position, 10)); }
+    if (description !== undefined) { updates.push(`description = $${idx++}`); values.push(description); }
+
 
     if (updates.length > 0) {
       values.push(id);
@@ -70,8 +73,9 @@ exports.deleteColumn = async (req, res, next) => {
 // ... keep existing createColumn and getColumns but exported separately
 exports.createColumn = async (req, res, next) => {
     const { boardId } = req.params;
-    const { name, title, position } = req.body;
+    const { name, title, position, description } = req.body;
     const columnName = name || title;
+
     const userId = req.user.id;
   
     try {
@@ -85,9 +89,10 @@ exports.createColumn = async (req, res, next) => {
       }
   
       const result = await db.query(
-        'INSERT INTO columns (board_id, name, position) VALUES ($1, $2, $3) RETURNING *',
-        [boardId, columnName, finalPosition]
+        'INSERT INTO columns (board_id, name, position, description) VALUES ($1, $2, $3, $4) RETURNING *',
+        [boardId, columnName, finalPosition, description || '']
       );
+
   
       res.status(201).json({ success: true, data: result.rows[0] });
     } catch (error) {

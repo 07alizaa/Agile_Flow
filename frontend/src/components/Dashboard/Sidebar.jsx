@@ -29,7 +29,7 @@ export const Sidebar = ({ boards, onCreateBoard }) => {
           <div className="w-10 h-10 bg-gradient-to-br from-sunset to-coral rounded-xl flex items-center justify-center shadow-lg">
             <Sparkles className="text-white" size={20} />
           </div>
-          <span className="text-xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">TaskFlow</span>
+          <span className="text-xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
         </div>
         <div className="flex items-center gap-3 p-3 bg-white/80 rounded-xl border border-coral/10">
           <div className="w-9 h-9 bg-gradient-to-br from-coral to-rose rounded-lg flex items-center justify-center text-white font-bold text-sm shadow">

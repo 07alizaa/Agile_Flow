@@ -1,7 +1,9 @@
-import { Trash2, ExternalLink, Heart } from 'lucide-react';
+import { Trash2, ExternalLink, Settings } from 'lucide-react';
+
 import { Link } from 'react-router-dom';
 
-export const BoardCard = ({ board, onDelete }) => {
+export const BoardCard = ({ board, onDelete, onEdit }) => {
+
   return (
     <div className="group relative bg-white/90 backdrop-blur-sm p-6 rounded-2xl border-2 border-coral/10 hover:border-coral/30 hover:shadow-xl hover:shadow-coral/10 transition-all duration-300">
       <div className="absolute inset-0 bg-gradient-to-br from-sunset/5 to-coral/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
@@ -22,6 +24,16 @@ export const BoardCard = ({ board, onDelete }) => {
             <button
               onClick={(e) => {
                 e.preventDefault();
+                onEdit();
+              }}
+              className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
+              title="Edit Board"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+            <button
+              onClick={(e) => {
+                e.preventDefault();
                 onDelete(board.id);
               }}
               className="p-2 text-slate-400 hover:text-rose hover:bg-rose/10 rounded-lg transition-all"
@@ -30,6 +42,7 @@ export const BoardCard = ({ board, onDelete }) => {
               <Trash2 size={16} />
             </button>
           </div>
+
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-coral/10">
