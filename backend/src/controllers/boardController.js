@@ -13,6 +13,25 @@ exports.createBoard = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Board name/title is required' });
     }
 
+    // ── Board creation limit ─────────────────────────────────────────────────
+    // Count boards this user OWNS (not just belongs to). The cap is 5.
+    // Using owner_id so that boards shared with the user don't count toward
+    // their personal limit.
+    const BOARD_LIMIT = 5;
+    const boardCountResult = await db.query(
+      'SELECT COUNT(*) FROM boards WHERE owner_id = $1',
+      [userId]
+    );
+    const boardCount = parseInt(boardCountResult.rows[0].count, 10);
+
+    if (boardCount >= BOARD_LIMIT) {
+      return res.status(403).json({
+        success: false,
+        message: `Board limit reached (max ${BOARD_LIMIT}). Delete an existing board before creating a new one.`
+      });
+    }
+    // ────────────────────────────────────────────────────────────────────────
+
     const client = await db.pool.connect();
     try {
       await client.query('BEGIN');
@@ -116,7 +135,12 @@ exports.getBoardById = async (req, res, next) => {
 
     // Get all tasks for this board and map them to columns
     const tasksResult = await db.query(
-      `SELECT t.* FROM tasks t 
+      `SELECT t.*, 
+        COALESCE(
+          (SELECT json_agg(tr.*) FROM task_resources tr WHERE tr.task_id = t.id), 
+          '[]'::json
+        ) as resources
+       FROM tasks t 
        JOIN columns c ON t.column_id = c.id 
        WHERE c.board_id = $1 
        ORDER BY t.position ASC`,

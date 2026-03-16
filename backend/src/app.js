@@ -7,6 +7,7 @@ const authRoutes = require('./routes/authRoutes');
 const boardRoutes = require('./routes/boardRoutes');
 const columnRoutes = require('./routes/columnRoutes');
 const taskRoutes = require('./routes/taskRoutes');
+const resourceRoutes = require('./routes/resourceRoutes');
 
 const app = express();
 
@@ -21,7 +22,8 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/boards', boardRoutes);   // Handles /api/boards and nested /api/boards/:id/...
 app.use('/api/columns', columnRoutes); // Handles /api/columns/:id
-app.use('/api/tasks', taskRoutes);     // Handles /api/tasks/:id
+app.use('/api/tasks', taskRoutes);     // Handles /api/tasks/:id and /api/tasks/:taskId/resources
+app.use('/api/resources', resourceRoutes); // Handles /api/resources/:id (delete)
 
 // Health check
 app.get('/health', (req, res) => {

@@ -1,46 +1,86 @@
-import { CheckCircle2, Circle, MessageSquare, User } from 'lucide-react';
+import { CheckCircle2, Circle, Trash2, Paperclip } from 'lucide-react';
 
+// Compact Trello-style task card — no due date, minimal padding
 export const TaskCard = ({ task, onEdit, onDelete, onToggleComplete }) => {
   const handleToggle = (e) => {
     e.stopPropagation();
     onToggleComplete(task);
   };
 
+  const handleDelete = (e) => {
+    e.stopPropagation();
+    if (window.confirm('Delete this task?')) onDelete(task.id);
+  };
+
+  // Priority badge theme-safe mapping
+  const priorityStyles = {
+    high: 'bg-rose/10 text-rose',
+    medium: 'bg-sunset/20 text-brand-700',
+    low: 'bg-brand-50 text-brand-500',
+  };
+
+  const resourceCount = task.resources?.length || 0;
+
   return (
     <div
       onClick={onEdit}
-      className="bg-white p-3 rounded-md border border-slate-200 hover:border-indigo-300 hover:shadow-sm transition-all duration-200 cursor-pointer group"
+      className="bg-white p-2.5 rounded-lg border border-brand-100 hover:border-coral/30 hover:shadow-md transition-all duration-200 cursor-pointer group"
     >
-      <div className="flex items-start gap-2 mb-2">
+      {/* Title row */}
+      <div className="flex items-start gap-2">
+        {/* Completion toggle */}
         <button
           onClick={handleToggle}
-          className={`mt-0.5 transition-colors ${task.is_completed ? "text-green-600" : "text-slate-300 hover:text-indigo-400"}`}
+          className={`mt-0.5 flex-shrink-0 transition-colors ${task.is_completed ? 'text-brand-500' : 'text-brand-200 hover:text-coral'
+            }`}
+          title={task.is_completed ? 'Mark incomplete' : 'Mark complete'}
         >
-          {task.is_completed ? <CheckCircle2 size={16} /> : <Circle size={16} />}
+          {task.is_completed ? <CheckCircle2 size={15} /> : <Circle size={15} />}
         </button>
-        <h4 className={`flex-1 text-sm font-medium leading-snug transition-all ${task.is_completed ? "text-slate-400 line-through" : "text-slate-900"}`}>
+
+        {/* Task title */}
+        <span
+          className={`flex-1 text-sm font-medium leading-snug ${task.is_completed ? 'text-brand-300 line-through' : 'text-brand-900'
+            }`}
+        >
           {task.title}
-        </h4>
+        </span>
+
+        {/* Delete — only visible on hover */}
+        <button
+          onClick={handleDelete}
+          className="opacity-0 group-hover:opacity-100 flex-shrink-0 text-brand-200 hover:text-rose transition-all duration-200"
+          title="Delete task"
+        >
+          <Trash2 size={13} />
+        </button>
       </div>
 
-
+      {/* Description (clamped to 2 lines) */}
       {task.description && (
-        <p className="text-xs text-slate-500 line-clamp-2 mb-3 pl-6">
+        <p className="text-xs text-brand-600 line-clamp-2 mt-1.5 pl-5 leading-relaxed">
           {task.description}
         </p>
       )}
 
-      <div className="flex items-center justify-between pl-6">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 text-xs text-slate-400">
-            <MessageSquare size={12} />
-            <span>0</span>
-          </div>
-        </div>
+      {/* Footer: priority badge + attachment count */}
+      <div className="mt-2.5 pl-5 flex items-center justify-between">
+        {task.priority && (
+          <span
+            className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${priorityStyles[task.priority] ?? priorityStyles.medium
+              }`}
+          >
+            {task.priority}
+          </span>
+        )}
 
-        <div className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center">
-          <User size={12} className="text-slate-500" />
-        </div>
+        {/* Attachment count chip */}
+        {resourceCount > 0 && (
+          <div className="flex items-center gap-1 text-[10px] font-bold text-brand-400 bg-brand-50/50 px-1.5 py-0.5 rounded-md border border-brand-100/50">
+            <Paperclip size={10} className="text-brand-300" />
+            <span>{resourceCount}</span>
+          </div>
+        )}
       </div>
     </div>
   );

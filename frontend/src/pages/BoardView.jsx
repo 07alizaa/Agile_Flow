@@ -1,22 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import API from '../api/axios';
 import { Column } from '../components/board/Column';
 import { TaskModal } from '../components/task/TaskModal';
+import { TaskCard } from '../components/board/TaskCard';
 import {
   ArrowLeft,
   Plus,
-  Settings,
-  Filter,
-  Share2,
-  Users,
-  MoreHorizontal,
-  Sparkles,
+  MoreVertical,
   Layout,
-  Target,
-  Clock,
-  TrendingUp,
-  CheckCircle
+  TrendingUp
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -39,58 +32,86 @@ export const BoardView = () => {
   const [newColumnDescription, setNewColumnDescription] = useState('');
   const [submittingColumn, setSubmittingColumn] = useState(false);
 
-  // Column color configurations based on name/content
-  const getColumnColor = (columnName) => {
+  // 3-dot column menu
+  const [openColumnMenuId, setOpenColumnMenuId] = useState(null);
+  const columnMenuRef = useRef(null);
+
+  // Close column menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (columnMenuRef.current && !columnMenuRef.current.contains(e.target)) {
+        setOpenColumnMenuId(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Default column names (created automatically with every board)
+  const DEFAULT_COLUMN_NAMES = ['to do', 'in progress', 'completed'];
+  const CUSTOM_COLUMN_LIMIT = 2;
+
+  const isDefaultColumn = (name) =>
+    DEFAULT_COLUMN_NAMES.some(d => name.toLowerCase().includes(d));
+
+  // Returns solid Tailwind color tokens — safe & always resolve
+  const getColumnTheme = (columnName) => {
     const name = columnName.toLowerCase();
     if (name.includes('to do') || name.includes('todo') || name.includes('backlog')) {
       return {
-        gradient: 'from-sunset/20 to-coral/20',
-        border: 'border-sunset/30',
-        accent: 'bg-gradient-to-br from-sunset to-coral',
-        iconColor: 'text-sunset',
-        headerBg: 'bg-gradient-to-r from-sunset/10 to-coral/10',
-        taskCountBg: 'bg-sunset/20',
-        taskCountColor: 'text-sunset'
+        headerBg: 'bg-orange-50',
+        accentBar: 'bg-orange-400',
+        border: 'border-orange-200',
+        badgeBg: 'bg-orange-100',
+        badgeText: 'text-orange-700',
+        progressBar: 'bg-orange-400',
+        emptyIcon: 'text-orange-400',
+        addBtn: 'hover:text-orange-600',
       };
-    } else if (name.includes('progress') || name.includes('doing') || name.includes('in progress')) {
+    } else if (name.includes('progress') || name.includes('doing')) {
       return {
-        gradient: 'from-coral/20 to-rose/20',
-        border: 'border-coral/30',
-        accent: 'bg-gradient-to-br from-coral to-rose',
-        iconColor: 'text-coral',
-        headerBg: 'bg-gradient-to-r from-coral/10 to-rose/10',
-        taskCountBg: 'bg-coral/20',
-        taskCountColor: 'text-coral'
-      };
-    } else if (name.includes('review') || name.includes('testing') || name.includes('qa')) {
-      return {
-        gradient: 'from-rose/20 to-burgundy/20',
-        border: 'border-rose/30',
-        accent: 'bg-gradient-to-br from-rose to-burgundy',
-        iconColor: 'text-rose',
-        headerBg: 'bg-gradient-to-r from-rose/10 to-burgundy/10',
-        taskCountBg: 'bg-rose/20',
-        taskCountColor: 'text-rose'
+        headerBg: 'bg-blue-50',
+        accentBar: 'bg-blue-500',
+        border: 'border-blue-200',
+        badgeBg: 'bg-blue-100',
+        badgeText: 'text-blue-700',
+        progressBar: 'bg-blue-500',
+        emptyIcon: 'text-blue-400',
+        addBtn: 'hover:text-blue-600',
       };
     } else if (name.includes('done') || name.includes('completed') || name.includes('finished')) {
       return {
-        gradient: 'from-emerald-400/20 to-emerald-500/20',
-        border: 'border-emerald-400/30',
-        accent: 'bg-gradient-to-br from-emerald-400 to-emerald-500',
-        iconColor: 'text-emerald-500',
-        headerBg: 'bg-gradient-to-r from-emerald-400/10 to-emerald-500/10',
-        taskCountBg: 'bg-emerald-400/20',
-        taskCountColor: 'text-emerald-500'
+        headerBg: 'bg-emerald-50',
+        accentBar: 'bg-emerald-500',
+        border: 'border-emerald-200',
+        badgeBg: 'bg-emerald-100',
+        badgeText: 'text-emerald-700',
+        progressBar: 'bg-emerald-500',
+        emptyIcon: 'text-emerald-400',
+        addBtn: 'hover:text-emerald-600',
+      };
+    } else if (name.includes('review') || name.includes('testing') || name.includes('qa')) {
+      return {
+        headerBg: 'bg-purple-50',
+        accentBar: 'bg-purple-500',
+        border: 'border-purple-200',
+        badgeBg: 'bg-purple-100',
+        badgeText: 'text-purple-700',
+        progressBar: 'bg-purple-500',
+        emptyIcon: 'text-purple-400',
+        addBtn: 'hover:text-purple-600',
       };
     } else {
+      // Custom columns — brand theme
       return {
-        gradient: 'from-slate-200/20 to-slate-300/20',
-        border: 'border-slate-300',
-        accent: 'bg-gradient-to-br from-slate-400 to-slate-500',
-        iconColor: 'text-slate-500',
-        headerBg: 'bg-gradient-to-r from-slate-100 to-slate-200',
-        taskCountBg: 'bg-slate-200',
-        taskCountColor: 'text-slate-600'
+        headerBg: 'bg-brand-50',
+        accentBar: 'bg-brand-400',
+        border: 'border-brand-200',
+        badgeBg: 'bg-brand-100',
+        badgeText: 'text-brand-700',
+        progressBar: 'bg-brand-400',
+        emptyIcon: 'text-brand-400',
+        addBtn: 'hover:text-brand-600',
       };
     }
   };
@@ -149,24 +170,39 @@ export const BoardView = () => {
       if (activeTask) {
         const targetColumnId = getStatusMove(activeTask.is_completed, formData.is_completed, activeTask.column_id);
         const updateData = { ...formData, board_id: boardId };
+
+        // Remove resources from updateData if they exist (they are handled elsewhere or only for creation)
+        if (updateData.resources) delete updateData.resources;
+
         if (targetColumnId) {
           updateData.column_id = targetColumnId;
         }
 
         await API.put(`/tasks/${activeTask.id}`, updateData);
       } else {
-        const colId = formData.column_id || defaultColumnId;
+        const { resources, ...taskData } = formData;
+        const colId = taskData.column_id || defaultColumnId;
         const columnTasks = tasks.filter(t => t.column_id === parseInt(colId, 10));
         const nextPosition = columnTasks.length > 0
           ? Math.max(...columnTasks.map(t => t.position)) + 1
           : 1;
 
-        await API.post('/tasks', {
-          ...formData,
+        const response = await API.post('/tasks', {
+          ...taskData,
           column_id: colId,
           board_id: boardId,
           position: nextPosition
         });
+
+        // ── Batch Resource Creation ──────────────────────────────────────────
+        // If the user added resources during creation, attach them now
+        if (resources && resources.length > 0 && response.data.success) {
+          const taskId = response.data.data.id;
+          await Promise.all(
+            resources.map(res => API.post(`/tasks/${taskId}/resources`, res))
+          );
+        }
+        // ──────────────────────────────────────────────────────────────────
       }
       setIsTaskModalOpen(false);
       fetchBoardData();
@@ -228,6 +264,22 @@ export const BoardView = () => {
     }
   };
 
+  // Delete a column with confirmation guard
+  const handleDeleteColumn = async (columnId, columnName) => {
+    setOpenColumnMenuId(null);
+    const taskCount = tasks.filter(t => t.column_id === columnId).length;
+    const confirmMsg = taskCount > 0
+      ? `Delete "${columnName}" and its ${taskCount} task${taskCount > 1 ? 's' : ''}? This cannot be undone.`
+      : `Delete the "${columnName}" column? This cannot be undone.`;
+    if (!window.confirm(confirmMsg)) return;
+    try {
+      await API.delete(`/columns/${columnId}`);
+      fetchBoardData();
+    } catch (error) {
+      console.error('Failed to delete column', error);
+    }
+  };
+
   if (loading) return (
     <div className="h-screen flex items-center justify-center bg-gradient-to-br from-cream/20 via-white to-sunset/10">
       <div className="relative">
@@ -245,240 +297,228 @@ export const BoardView = () => {
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-cream/10 via-white to-sunset/5">
-      {/* Board Header */}
-      <div className="bg-white/90 backdrop-blur-sm border-b border-slate-200/50 px-6 py-4">
-        <div className="max-w-full mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Left side */}
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate('/boards')}
-                className="p-2.5 text-slate-600 hover:bg-cream/50 rounded-xl transition-all duration-300 hover:text-coral hover:shadow-lg"
-              >
-                <ArrowLeft size={20} />
-              </button>
-              
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="w-12 h-12 bg-gradient-to-br from-coral to-rose rounded-2xl flex items-center justify-center shadow-lg shadow-coral/30">
-                    <Layout className="text-white" size={24} />
-                  </div>
-                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-sunset to-coral rounded-full border-2 border-white flex items-center justify-center">
-                    <TrendingUp className="text-white" size={10} />
-                  </div>
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-slate-900">
-                    {board?.name}
-                  </h1>
-                  {board?.description && (
-                    <p className="text-sm text-slate-600 mt-1 flex items-center gap-2">
-                      <span className="w-1 h-1 rounded-full bg-coral"></span>
-                      {board.description}
-                    </p>
-                  )}
-                </div>
-              </div>
+
+      {/* ── Minimal Navbar ──────────────────────────────────────────────── */}
+      <header className="flex-shrink-0 bg-white border-b border-brand-100 shadow-sm px-4 py-3">
+        <div className="flex items-center justify-between gap-4">
+
+
+          {/* Left: back + board identity */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => navigate('/boards')}
+              className="flex-shrink-0 p-2 text-brand-400 hover:bg-coral/10 hover:text-coral rounded-lg transition-all duration-200"
+              title="Back to boards"
+            >
+              <ArrowLeft size={18} />
+            </button>
+            <div className="w-px h-5 bg-brand-100 flex-shrink-0" />
+            <div className="w-8 h-8 bg-gradient-to-br from-coral to-rose rounded-xl flex items-center justify-center flex-shrink-0 shadow-md shadow-coral/30">
+              <Layout className="text-white" size={16} />
             </div>
-
-            {/* Board Stats */}
-            <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-3">
-                <div className="text-center px-4 py-2 bg-gradient-to-r from-coral/10 to-rose/10 rounded-xl border border-coral/20 backdrop-blur-sm">
-                  <div className="text-lg font-bold text-slate-900">{totalTasks}</div>
-                  <div className="text-xs text-slate-600">Total Tasks</div>
-                </div>
-                <div className="text-center px-4 py-2 bg-gradient-to-r from-sunset/10 to-coral/10 rounded-xl border border-sunset/20 backdrop-blur-sm">
-                  <div className="text-lg font-bold text-slate-900">{completedTasks}</div>
-                  <div className="text-xs text-slate-600">Completed</div>
-                </div>
-                <div className="text-center px-4 py-2 bg-gradient-to-r from-rose/10 to-burgundy/10 rounded-xl border border-rose/20 backdrop-blur-sm">
-                  <div className="text-lg font-bold text-slate-900">{progressPercentage}%</div>
-                  <div className="text-xs text-slate-600">Progress</div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2">
-                <button className="p-2.5 text-slate-600 hover:bg-cream/50 rounded-xl transition-all duration-300 hover:text-coral hover:shadow-lg">
-                  <Filter size={20} />
-                </button>
-                <button className="p-2.5 text-slate-600 hover:bg-cream/50 rounded-xl transition-all duration-300 hover:text-coral hover:shadow-lg">
-                  <Share2 size={20} />
-                </button>
-                <button className="p-2.5 text-slate-600 hover:bg-cream/50 rounded-xl transition-all duration-300 hover:text-coral hover:shadow-lg">
-                  <Users size={20} />
-                </button>
-                <div className="w-px h-6 bg-slate-200 mx-1" />
-                <Button 
-                  onClick={() => handleOpenCreateTask()} 
-                  className="flex items-center gap-2 shadow-lg hover:shadow-xl hover:shadow-coral/30 transition-all duration-300"
-                >
-                  <Plus size={18} />
-                  <span>Add Task</span>
-                </Button>
-                <button className="p-2.5 text-slate-600 hover:bg-cream/50 rounded-xl transition-all duration-300 hover:text-coral hover:shadow-lg">
-                  <Settings size={20} />
-                </button>
-              </div>
+            <div className="min-w-0">
+              <h1 className="text-base font-bold text-brand-900 truncate leading-tight">
+                {board?.name}
+              </h1>
+              {board?.description && (
+                <p className="text-xs text-brand-500 truncate">{board.description}</p>
+              )}
             </div>
           </div>
 
-          {/* Progress Bar */}
-          <div className="mt-4 md:mt-3">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-sm font-medium text-slate-700 flex items-center gap-2">
-                <TrendingUp className="text-coral" size={16} />
-                Board Progress
+          {/* Right: stats chip + Add Task + avatar */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            {/* Compact progress chip */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-coral/10 rounded-full border border-coral/20">
+              <TrendingUp size={13} className="text-coral" />
+              <span className="text-xs font-semibold text-brand-700">
+                {completedTasks}/{totalTasks} done
               </span>
-              <span className="text-sm font-semibold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">
-                {progressPercentage}%
-              </span>
+              <div className="w-16 h-1.5 bg-coral/20 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-coral to-rose rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </div>
+              <span className="text-xs font-semibold text-coral">{progressPercentage}%</span>
             </div>
-            <div className="h-2 bg-cream rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-coral to-rose rounded-full transition-all duration-500 shadow-lg shadow-coral/20"
-                style={{ width: `${progressPercentage}%` }}
-              ></div>
+
+            <button
+              onClick={() => handleOpenCreateTask()}
+              className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-coral to-rose text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-coral/30 hover:opacity-90 transition-all duration-200 shadow-sm"
+            >
+              <Plus size={15} />
+              Add Task
+            </button>
+
+            {/* User avatar placeholder */}
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-coral to-rose flex items-center justify-center flex-shrink-0 shadow-md shadow-coral/30">
+              <span className="text-white text-xs font-bold">U</span>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Board Body - Full Height Columns */}
+      {/* ── Board Body ──────────────────────────────────────────────────── */}
       <div className="flex-1 overflow-x-auto p-4 md:p-6">
-        <div className="flex gap-4 md:gap-6 h-full min-w-min pb-4">
+        <div className="flex gap-4 h-full min-w-min pb-4 items-start">
+
           {columns.map(column => {
-            const colors = getColumnColor(column.name);
+            const theme = getColumnTheme(column.name);
             const columnTasks = tasks.filter(t => t.column_id === column.id);
-            const completedColumnTasks = columnTasks.filter(t => t.is_completed).length;
-            
+            const completedCount = columnTasks.filter(t => t.is_completed).length;
+            const progressPct = columnTasks.length > 0
+              ? Math.round((completedCount / columnTasks.length) * 100)
+              : 0;
+
             return (
-              <div 
-                key={column.id} 
-                className="flex-shrink-0 w-80 md:w-96 flex flex-col h-full"
+              <div
+                key={column.id}
+                className={`flex-shrink-0 w-[300px] flex flex-col bg-white rounded-2xl border ${theme.border} shadow-md hover:shadow-lg transition-shadow duration-200`}
+                style={{ maxHeight: 'calc(100vh - 180px)' }}
               >
+                {/* Colored accent bar at top */}
+                <div className={`h-1.5 rounded-t-2xl ${theme.accentBar}`} />
+
                 {/* Column Header */}
-                <div className={`${colors.headerBg} backdrop-blur-sm rounded-t-2xl border ${colors.border} p-4`}>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-3 h-3 rounded-full ${colors.accent}`}></div>
-                      <h3 className="font-bold text-slate-900">{column.name}</h3>
+                <div className={`${theme.headerBg} px-3 pt-3 pb-2.5`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <h3 className="font-bold text-brand-800 text-sm truncate">
+                        {column.name}
+                      </h3>
+                      {!isDefaultColumn(column.name) && (
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-brand-500 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded-full flex-shrink-0">
+                          custom
+                        </span>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs font-semibold px-2 py-1 rounded-full ${colors.taskCountBg} ${colors.taskCountColor}`}>
-                        {columnTasks.length} tasks
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${theme.badgeBg} ${theme.badgeText}`}>
+                        {columnTasks.length}
                       </span>
                       <button
                         onClick={() => handleOpenCreateTask(column.id)}
-                        className="p-1.5 text-slate-500 hover:text-coral hover:bg-white/50 rounded-lg transition-all duration-300"
+                        className={`p-1.5 text-brand-300 ${theme.addBtn} hover:bg-white rounded-lg transition-all duration-200`}
+                        title="Add task"
                       >
-                        <Plus size={18} />
+                        <Plus size={15} />
                       </button>
+                      {/* 3-dot column menu */}
+                      <div className="relative" ref={openColumnMenuId === column.id ? columnMenuRef : null}>
+                        <button
+                          onClick={() => setOpenColumnMenuId(openColumnMenuId === column.id ? null : column.id)}
+                          className="p-1.5 text-brand-300 hover:text-brand-600 hover:bg-white rounded-lg transition-all duration-200"
+                          title="Column options"
+                        >
+                          <MoreVertical size={14} />
+                        </button>
+                        {openColumnMenuId === column.id && (
+                          <div className="absolute right-0 top-8 z-50 bg-white border border-brand-100 rounded-xl shadow-xl py-1 min-w-[160px]">
+                            <button
+                              onClick={() => handleDeleteColumn(column.id, column.name)}
+                              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                            >
+                              <span className="text-base leading-none">🗑</span>
+                              Delete column
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  
-                  {/* Column Progress */}
+
+                  {/* Mini progress bar */}
                   {columnTasks.length > 0 && (
-                    <div className="mt-2">
-                      <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
-                        <span>Progress</span>
-                        <span className="font-medium">{Math.round((completedColumnTasks / columnTasks.length) * 100)}%</span>
+                    <div className="mt-2.5">
+                      <div className="flex justify-between text-[10px] text-brand-500 mb-1">
+                        <span>{completedCount}/{columnTasks.length} done</span>
+                        <span className="font-semibold">{progressPct}%</span>
                       </div>
-                      <div className="h-1.5 bg-white/50 rounded-full overflow-hidden">
-                        <div 
-                          className={`h-full rounded-full ${colors.accent}`}
-                          style={{ width: `${(completedColumnTasks / columnTasks.length) * 100}%` }}
-                        ></div>
+                      <div className="h-1 bg-brand-100 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${theme.progressBar}`}
+                          style={{ width: `${progressPct}%` }}
+                        />
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Column Tasks */}
-                <div className={`flex-1 overflow-y-auto ${colors.gradient} border-x ${colors.border} rounded-b-2xl p-4`}>
-                  <div className="space-y-3 h-full">
-                    {columnTasks.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-32 text-center">
-                        <div className="w-12 h-12 bg-gradient-to-br from-white to-white/50 rounded-xl flex items-center justify-center mb-3 shadow-inner">
-                          <Plus className="text-slate-400" size={24} />
-                        </div>
-                        <p className="text-sm text-slate-500 mb-2">No tasks yet</p>
-                        <button
-                          onClick={() => handleOpenCreateTask(column.id)}
-                          className="text-sm text-coral hover:text-rose font-medium transition-colors"
-                        >
-                          + Add first task
-                        </button>
+                {/* Task list — scrolls vertically inside column */}
+                <div className="flex-1 overflow-y-auto px-3 py-2 space-y-2 min-h-0">
+                  {columnTasks.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-8 text-center">
+                      <div className={`w-10 h-10 rounded-xl ${theme.badgeBg} flex items-center justify-center mb-3`}>
+                        <Plus className={theme.badgeText} size={18} />
                       </div>
-                    ) : (
-                      columnTasks.map(task => (
-                        <div key={task.id} className="relative group">
-                          <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-1 h-0 group-hover:h-4 transition-all duration-300 bg-gradient-to-b from-coral to-rose rounded-full opacity-0 group-hover:opacity-100"></div>
-                          <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-slate-200/50 hover:border-coral/30 hover:shadow-lg transition-all duration-300 cursor-pointer group">
-                            <div className="flex items-start justify-between mb-2">
-                              <h4 className="font-medium text-slate-900 group-hover:text-coral transition-colors">
-                                {task.title}
-                              </h4>
-                              <button
-                                onClick={() => handleOpenEditTask(task)}
-                                className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-coral transition-all duration-300"
-                              >
-                                <MoreHorizontal size={16} />
-                              </button>
-                            </div>
-                            {task.description && (
-                              <p className="text-sm text-slate-600 mb-3 line-clamp-2">
-                                {task.description}
-                              </p>
-                            )}
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                {task.is_completed ? (
-                                  <CheckCircle className="text-emerald-500" size={16} />
-                                ) : (
-                                  <div className="w-3 h-3 border-2 border-slate-300 rounded-full"></div>
-                                )}
-                                <span className="text-xs text-slate-500">
-                                  {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No due date'}
-                                </span>
-                              </div>
-                              <button
-                                onClick={() => handleToggleComplete(task)}
-                                className={`text-xs font-medium px-3 py-1 rounded-full transition-all duration-300 ${
-                                  task.is_completed
-                                    ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
-                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                }`}
-                              >
-                                {task.is_completed ? 'Completed' : 'Mark Complete'}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                      <p className="text-xs text-brand-400 mb-3">No tasks yet</p>
+                      <button
+                        onClick={() => handleOpenCreateTask(column.id)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-200 ${theme.badgeBg} ${theme.badgeText} border-current hover:opacity-80`}
+                      >
+                        <Plus size={12} />
+                        Add Task
+                      </button>
+                    </div>
+                  ) : (
+                    columnTasks.map(task => (
+                      <TaskCard
+                        key={task.id}
+                        task={task}
+                        onEdit={() => handleOpenEditTask(task)}
+                        onDelete={handleDeleteTask}
+                        onToggleComplete={handleToggleComplete}
+                      />
+                    ))
+                  )}
+                </div>
+
+                {/* Add task — pinned to column bottom */}
+                <div className="px-3 pb-3 pt-1 border-t border-brand-100">
+                  <button
+                    onClick={() => handleOpenCreateTask(column.id)}
+                    className={`w-full py-1.5 flex items-center justify-center gap-1.5 text-xs text-brand-400 font-medium border border-dashed border-brand-200 rounded-lg hover:bg-brand-50 ${theme.addBtn} hover:border-brand-300 transition-all duration-200`}
+                  >
+                    <Plus size={12} /> Add task
+                  </button>
                 </div>
               </div>
             );
           })}
 
-          {/* Add Column Button */}
-          <div className="flex-shrink-0 w-80 md:w-96 h-full">
-            <button
-              onClick={() => setIsColumnModalOpen(true)}
-              className="h-full w-full flex flex-col items-center justify-center gap-3 border-3 border-dashed border-slate-300 rounded-2xl text-slate-500 hover:border-coral/50 hover:text-coral hover:bg-cream/30 transition-all duration-300 bg-white/50 backdrop-blur-sm group"
-            >
-              <div className="w-14 h-14 bg-gradient-to-br from-coral/20 to-rose/20 rounded-2xl flex items-center justify-center border-2 border-dashed border-coral/30 group-hover:border-coral/50 group-hover:from-coral/30 group-hover:to-rose/30 transition-all duration-300">
-                <Plus className="text-coral group-hover:scale-110 transition-transform duration-300" size={28} />
+          {/* ── Add Column ──────────────────────────────────────────────── */}
+          {(() => {
+            const customCount = columns.filter(c => !isDefaultColumn(c.name)).length;
+            const atLimit = customCount >= CUSTOM_COLUMN_LIMIT;
+            return (
+              <div className="flex-shrink-0 w-[300px] flex flex-col items-center gap-2">
+                <button
+                  onClick={() => !atLimit && setIsColumnModalOpen(true)}
+                  disabled={atLimit}
+                  className={`w-full py-8 flex flex-col items-center justify-center gap-3 border-2 border-dashed rounded-2xl transition-all duration-200 ${atLimit
+                    ? 'border-brand-100 bg-brand-50/20 text-brand-200 cursor-not-allowed'
+                    : 'border-brand-200 bg-white text-brand-400 hover:border-coral/40 hover:text-coral hover:bg-coral/5 cursor-pointer'
+                    }`}
+                >
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 border-dashed ${atLimit ? 'border-brand-100' : 'border-coral/20'
+                    }`}>
+                    <Plus size={20} className={atLimit ? 'text-brand-200' : 'text-coral/40'} />
+                  </div>
+                  <span className="text-sm font-semibold">
+                    {atLimit ? 'Column limit reached' : 'Add New Column'}
+                  </span>
+                </button>
+                <p className={`text-center text-xs px-2 ${atLimit ? 'text-rose font-medium' : 'text-brand-400'}`}>
+                  {atLimit
+                    ? `Max ${CUSTOM_COLUMN_LIMIT} custom columns reached. Remove one to add another.`
+                    : `You can only add up to ${CUSTOM_COLUMN_LIMIT} custom columns.`
+                  }
+                </p>
               </div>
-              <span className="text-lg font-medium">Add New Column</span>
-              <p className="text-sm text-slate-500 group-hover:text-slate-600 max-w-xs text-center px-4">
-                Create a new workflow stage for your board
-              </p>
-            </button>
-          </div>
+            );
+          })()}
+
         </div>
       </div>
 
@@ -501,11 +541,11 @@ export const BoardView = () => {
       >
         <form onSubmit={handleAddColumn} className="space-y-6">
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-3">Column Name</label>
+            <label className="block text-sm font-semibold text-brand-700 mb-3">Column Name</label>
             <input
               type="text"
               placeholder="e.g., In Review"
-              className="w-full px-4 py-3.5 border-2 border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/20 focus:border-coral transition-all duration-300"
+              className="w-full px-4 py-3.5 border-2 border-brand-100 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/10 focus:border-coral/50 transition-all duration-300 bg-white text-brand-800"
               value={newColumnName}
               onChange={(e) => setNewColumnName(e.target.value)}
               required
@@ -513,22 +553,22 @@ export const BoardView = () => {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-3">Description</label>
+            <label className="block text-sm font-semibold text-brand-700 mb-3">Description</label>
             <textarea
               placeholder="What kind of tasks go here?"
-              className="w-full px-4 py-3.5 border-2 border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/20 focus:border-coral transition-all duration-300 min-h-[100px] resize-none"
+              className="w-full px-4 py-3.5 border-2 border-brand-100 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/10 focus:border-coral/50 transition-all duration-300 min-h-[100px] resize-none bg-white text-brand-800"
               value={newColumnDescription}
               onChange={(e) => setNewColumnDescription(e.target.value)}
             />
           </div>
-          <div className="flex gap-3 pt-4 border-t border-slate-200">
+          <div className="flex gap-3 pt-4 border-t border-brand-100">
             <Button type="submit" className="flex-1" loading={submittingColumn}>
               Create Column
             </Button>
-            <Button 
-              type="button" 
-              variant="secondary" 
-              className="flex-1" 
+            <Button
+              type="button"
+              variant="secondary"
+              className="flex-1"
               onClick={() => setIsColumnModalOpen(false)}
             >
               Cancel

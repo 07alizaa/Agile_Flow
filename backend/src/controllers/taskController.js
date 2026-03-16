@@ -35,6 +35,25 @@ exports.createTask = async (req, res, next) => {
       });
     }
 
+    // ── Task-per-column limit ────────────────────────────────────────────────
+    // Count tasks already in the target column. Cap is 10.
+    // This prevents columns from becoming unmanageably large and keeps
+    // the board readable. The check uses a simple COUNT scoped to column_id.
+    const TASK_LIMIT = 10;
+    const taskCountResult = await db.query(
+      'SELECT COUNT(*) FROM tasks WHERE column_id = $1',
+      [column_id]
+    );
+    const taskCount = parseInt(taskCountResult.rows[0].count, 10);
+
+    if (taskCount >= TASK_LIMIT) {
+      return res.status(403).json({
+        success: false,
+        message: `Column task limit exceeded (max ${TASK_LIMIT}). Move or delete a task before adding a new one.`
+      });
+    }
+    // ────────────────────────────────────────────────────────────────────────
+
     // 3. Insert task
     const query = `
       INSERT INTO tasks (

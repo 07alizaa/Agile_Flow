@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Layout, Columns3, CreditCard, Move, Calendar, CheckSquare, LogIn, UserPlus } from 'lucide-react';
+import { ArrowRight, Sparkles, Layout, Columns, CheckSquare, Target, Youtube, Link2, BookOpen } from 'lucide-react';
 
 export const Landing = () => {
   const features = [
@@ -7,293 +7,362 @@ export const Landing = () => {
       icon: Layout,
       title: 'Boards',
       description: 'Create boards for different projects',
-      gradient: 'from-coral to-rose',
-      color: 'bg-gradient-to-br from-coral to-rose'
+      color: 'from-coral to-rose',
+      bg: 'bg-gradient-to-br from-coral/20 to-rose/20',
+      iconBg: 'bg-gradient-to-br from-coral to-rose'
     },
     {
-      icon: Columns3,
+      icon: Columns,
       title: 'Columns',
       description: 'To Do, In Progress, Done - organize visually',
-      gradient: 'from-sunset to-coral',
-      color: 'bg-gradient-to-br from-sunset to-coral'
-    },
-    {
-      icon: CreditCard,
-      title: 'Cards',
-      description: 'Each task is a card with title and description',
-      gradient: 'from-rose to-burgundy',
-      color: 'bg-gradient-to-br from-rose to-burgundy'
-    },
-    {
-      icon: Move,
-      title: 'Drag & Drop',
-      description: 'Move tasks between columns easily',
-      gradient: 'from-coral to-sunset',
-      color: 'bg-gradient-to-br from-coral to-sunset'
-    },
-    {
-      icon: Calendar,
-      title: 'Due Dates',
-      description: 'Set deadlines and track progress',
-      gradient: 'from-burgundy to-rose',
-      color: 'bg-gradient-to-br from-burgundy to-rose'
+      color: 'from-sunset to-coral',
+      bg: 'bg-gradient-to-br from-sunset/20 to-coral/20',
+      iconBg: 'bg-gradient-to-br from-sunset to-coral'
     },
     {
       icon: CheckSquare,
-      title: 'Task Status',
-      description: 'See work progress at a glance',
-      gradient: 'from-sunset to-coral',
-      color: 'bg-gradient-to-br from-sunset to-coral'
+      title: 'Cards',
+      description: 'Each task is a card with title and description',
+      color: 'from-rose to-burgundy',
+      bg: 'bg-gradient-to-br from-rose/20 to-burgundy/20',
+      iconBg: 'bg-gradient-to-br from-rose to-burgundy'
+    }
+  ];
+
+  const uniqueFeatures = [
+    {
+      icon: Youtube,
+      title: 'Attach YouTube links',
+      description: 'Add video tutorials and lectures directly to your tasks',
+      color: 'from-coral to-rose'
+    },
+    {
+      icon: Link2,
+      title: 'Save web links',
+      description: 'Attach articles, documentation, and resources',
+      color: 'from-sunset to-coral'
+    },
+    {
+      icon: BookOpen,
+      title: 'Learning mode',
+      description: 'Turn tasks into study notes with attached materials',
+      color: 'from-rose to-burgundy'
     }
   ];
 
   const steps = [
-    { number: '01', title: 'Create board', description: 'Start a new project' },
-    { number: '02', title: 'Add columns', description: 'To Do, In Progress, Done' },
-    { number: '03', title: 'Add cards', description: 'Create tasks with details' },
-    { number: '04', title: 'Move & track', description: 'Drag as work progresses' }
+    { 
+      step: '1', 
+      title: 'Create board', 
+      desc: 'Start a new project',
+      color: 'from-coral to-rose'
+    },
+    { 
+      step: '2', 
+      title: 'Add columns', 
+      desc: 'To Do, In Progress, Done',
+      color: 'from-sunset to-coral'
+    },
+    { 
+      step: '3', 
+      title: 'Create cards', 
+      desc: 'Add tasks with YouTube or web links',
+      color: 'from-rose to-burgundy'
+    }
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cream/30 via-white to-sunset/10">
-      {/* Background Elements */}
+    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-brand-100/30">
+      {/* Animated Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-r from-coral/10 to-rose/10 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/3 -left-40 w-80 h-80 bg-gradient-to-r from-sunset/10 to-coral/10 rounded-full blur-3xl"></div>
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-r from-coral/10 to-rose/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/3 -left-40 w-96 h-96 bg-gradient-to-r from-sunset/10 to-coral/10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-40 right-1/3 w-80 h-80 bg-gradient-to-r from-rose/10 to-burgundy/10 rounded-full blur-3xl"></div>
       </div>
 
-      {/* Navigation */}
-      <nav className="relative px-6 py-5">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="w-10 h-10 bg-gradient-to-br from-coral to-rose rounded-xl flex items-center justify-center shadow-lg shadow-coral/20">
-                  <Sparkles className="text-white" size={20} />
-                </div>
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
+      {/* Simple Navigation */}
+      <nav className="relative px-6 md:px-10 py-5">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-coral via-rose to-burgundy rounded-xl flex items-center justify-center shadow-lg shadow-rose/20">
+              <Sparkles className="text-white" size={20} />
             </div>
-            
-            <div className="flex items-center gap-4">
-              <Link to="/login" className="text-sm font-medium text-slate-600 hover:text-coral transition-colors flex items-center gap-1">
-                <LogIn size={16} />
-                Sign in
-              </Link>
-              <Link 
-                to="/register" 
-                className="group relative px-5 py-2.5 bg-gradient-to-r from-coral to-rose text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-coral/30 transition-all duration-300 flex items-center gap-2"
-              >
-                <UserPlus size={16} />
-                Sign up
-                <ArrowRight className="group-hover:translate-x-1 transition-transform" size={14} />
-              </Link>
-            </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-coral via-rose to-burgundy bg-clip-text text-transparent">
+              Agile Flow
+            </span>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <Link to="/login" className="text-sm text-brand-600 hover:text-coral font-medium transition-colors">
+              Log in
+            </Link>
+            <Link 
+              to="/register" 
+              className="text-sm bg-gradient-to-r from-coral via-rose to-burgundy text-white px-5 py-2 rounded-xl font-medium hover:shadow-lg hover:shadow-rose/30 transition-all"
+            >
+              Sign up
+            </Link>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section with Image on Right */}
-      <section className="relative px-6 py-12">
+      {/* Hero Section */}
+      <section className="relative px-6 md:px-10 py-12 md:py-16">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             {/* Left Content */}
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cream to-sunset/20 rounded-full mb-6 border border-coral/20">
-                <div className="w-2 h-2 bg-gradient-to-r from-coral to-rose rounded-full"></div>
-                <span className="text-xs font-semibold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">
-                  Trello / Jira style, made simple
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-coral/10 via-rose/10 to-burgundy/10 rounded-full mb-6 border border-coral/20">
+                <div className="w-2 h-2 bg-gradient-to-r from-coral to-rose rounded-full animate-pulse"></div>
+                <span className="text-sm font-medium bg-gradient-to-r from-coral via-rose to-burgundy bg-clip-text text-transparent">
+                  ✦ Study & work, all in one place
                 </span>
               </div>
-
-              <h1 className="text-4xl md:text-5xl font-bold mb-4 leading-tight">
-                <span className="text-slate-800">Boards, columns,</span>
+              
+              <h1 className="text-5xl md:text-6xl font-bold mb-4 leading-tight">
+                <span className="text-brand-800">Boards, columns,</span>
                 <br />
                 <span className="bg-gradient-to-r from-coral via-rose to-burgundy bg-clip-text text-transparent">
                   and cards
                 </span>
               </h1>
               
-              <p className="text-base text-slate-600 mb-8 leading-relaxed max-w-md">
-                Plan work visually, track progress clearly. For students, office teams, and personal projects.
+              <p className="text-lg text-brand-600/90 mb-8 max-w-md">
+                Organize projects and studies. Attach YouTube videos or web links to your tasks for easy learning.
               </p>
 
-              {/* Simple CTA */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4 mb-8">
                 <Link
                   to="/register"
-                  className="group relative px-6 py-3 bg-gradient-to-r from-coral to-rose text-white font-semibold rounded-xl hover:shadow-xl hover:shadow-coral/30 transition-all duration-300 flex items-center gap-2 text-sm"
+                  className="group px-6 py-3 bg-gradient-to-r from-coral via-rose to-burgundy text-white font-medium rounded-xl hover:shadow-xl hover:shadow-rose/30 transition-all flex items-center gap-2"
                 >
-                  Create your first board
-                  <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
+                  Get started
+                  <ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
                 </Link>
                 <Link
-                  to="/demo"
-                  className="px-6 py-3 bg-white/80 backdrop-blur-sm text-slate-700 font-semibold rounded-xl border-2 border-slate-200 hover:border-coral/30 hover:bg-cream/30 transition-all duration-300 text-sm"
+                  to="/register"
+                  className="px-6 py-3 text-brand-700 font-medium rounded-xl border-2 border-brand-200 hover:border-coral/30 hover:bg-brand-50 transition-all"
                 >
-                  How it works
+                  Sign up
                 </Link>
+              </div>
+
+              {/* Simple stats with gradient backgrounds */}
+              <div className="flex items-center gap-6">
+                <div className="bg-gradient-to-br from-coral/10 to-rose/10 px-4 py-2 rounded-xl">
+                  <div className="text-2xl font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">3</div>
+                  <div className="text-sm text-brand-600">max boards</div>
+                </div>
+                <div className="w-px h-10 bg-gradient-to-b from-transparent via-brand-200 to-transparent"></div>
+                <div className="bg-gradient-to-br from-sunset/10 to-coral/10 px-4 py-2 rounded-xl">
+                  <div className="text-2xl font-bold bg-gradient-to-r from-sunset to-coral bg-clip-text text-transparent">5</div>
+                  <div className="text-sm text-brand-600">columns per board</div>
+                </div>
+                <div className="w-px h-10 bg-gradient-to-b from-transparent via-brand-200 to-transparent"></div>
+                <div className="bg-gradient-to-br from-rose/10 to-burgundy/10 px-4 py-2 rounded-xl">
+                  <div className="text-2xl font-bold bg-gradient-to-r from-rose to-burgundy bg-clip-text text-transparent">10</div>
+                  <div className="text-sm text-brand-600">tasks per column</div>
+                </div>
               </div>
             </div>
 
-            {/* Right Image - Board Preview */}
+            {/* Right Image - Clean Unsplash image only */}
             <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-coral/20 via-rose/20 to-burgundy/20 rounded-[32px] blur-2xl"></div>
-              <div className="relative bg-gradient-to-br from-white to-cream/30 backdrop-blur-xl rounded-[32px] shadow-xl p-6 border border-white/60">
-                {/* Window Controls */}
-                <div className="flex gap-2 mb-6">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-sunset"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-coral"></div>
+              <div className="absolute -inset-1 bg-gradient-to-r from-coral via-rose to-burgundy rounded-3xl blur-xl opacity-30"></div>
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-white/50">
+                <img 
+                  src="https://i.pinimg.com/736x/a6/7d/cb/a67dcb519918aabc10e1c16f486e14b1.jpg" 
+                  alt="Team collaborating on project"
+                  className="w-full h-auto object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-900/20 via-transparent to-transparent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Unique Feature Highlight - YouTube & Web Links */}
+      <section className="relative px-6 md:px-10 py-16">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose/10 to-burgundy/10 rounded-full mb-4">
+              <Youtube className="text-rose" size={18} />
+              <span className="text-sm font-medium text-rose">✨ Unique feature</span>
+            </div>
+            <h2 className="text-3xl font-bold text-brand-800 mb-2">Attach learning materials</h2>
+            <p className="text-lg text-brand-600">Turn tasks into study notes with YouTube videos and web links</p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {uniqueFeatures.map((feature, i) => (
+              <div 
+                key={i} 
+                className="group relative bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-brand-100 overflow-hidden"
+              >
+                <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`}></div>
+                <div className={`w-14 h-14 bg-gradient-to-br ${feature.color} rounded-xl flex items-center justify-center mb-4 shadow-md group-hover:scale-110 transition-transform duration-300`}>
+                  <feature.icon className="text-white" size={24} />
                 </div>
+                <h3 className="text-xl font-semibold text-brand-800 mb-2">{feature.title}</h3>
+                <p className="text-brand-600">{feature.description}</p>
                 
-                {/* Board Header */}
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-2 h-2 bg-gradient-to-r from-coral to-rose rounded-full"></div>
-                  <span className="text-sm font-medium text-slate-700">Product Launch</span>
+                {/* Example pill */}
+                <div className="mt-4 flex items-center gap-2">
+                  <div className="text-xs bg-brand-100 text-brand-600 px-2 py-1 rounded-full">
+                    {i === 0 && '📺 Watch later'}
+                    {i === 1 && '🔗 Save for reference'}
+                    {i === 2 && '📚 Study mode'}
+                  </div>
                 </div>
-                
-                {/* Three Columns */}
-                <div className="grid grid-cols-3 gap-3">
-                  {['To Do', 'In Progress', 'Done'].map((column, idx) => (
-                    <div key={idx} className="bg-white/70 rounded-xl p-3 border border-slate-200/70">
-                      <div className="text-xs font-medium text-slate-500 mb-3">{column}</div>
-                      <div className="space-y-2">
-                        {idx === 0 && (
-                          <>
-                            <div className="text-xs bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm">Design homepage</div>
-                            <div className="text-xs bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm">Write copy</div>
-                          </>
-                        )}
-                        {idx === 1 && (
-                          <div className="text-xs bg-white p-2.5 rounded-lg border border-slate-100 border-l-2 border-l-sunset shadow-sm">Review mockups</div>
-                        )}
-                        {idx === 2 && (
-                          <div className="text-xs bg-white p-2.5 rounded-lg border border-slate-100 line-through text-slate-400 shadow-sm">Setup repo</div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+              </div>
+            ))}
+          </div>
+
+          {/* Example usage */}
+          <div className="mt-12 bg-gradient-to-r from-coral/5 via-rose/5 to-burgundy/5 rounded-2xl p-6 border border-rose/10">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-8 h-8 bg-gradient-to-r from-coral to-rose rounded-lg flex items-center justify-center">
+                <BookOpen className="text-white" size={16} />
+              </div>
+              <h3 className="font-semibold text-brand-800">How students use it</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-5 h-5 bg-gradient-to-r from-coral to-rose rounded-full flex items-center justify-center text-white text-xs mt-0.5">1</div>
+                <div>
+                  <p className="text-sm font-medium text-brand-800">Create a "Study" board</p>
+                  <p className="text-xs text-brand-500">For each subject or course</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-5 h-5 bg-gradient-to-r from-sunset to-coral rounded-full flex items-center justify-center text-white text-xs mt-0.5">2</div>
+                <div>
+                  <p className="text-sm font-medium text-brand-800">Add tasks with YouTube links</p>
+                  <p className="text-xs text-brand-500">Attach video tutorials to review later</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-5 h-5 bg-gradient-to-r from-rose to-burgundy rounded-full flex items-center justify-center text-white text-xs mt-0.5">3</div>
+                <div>
+                  <p className="text-sm font-medium text-brand-800">Save web resources</p>
+                  <p className="text-xs text-brand-500">Articles, docs, and reference links</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-5 h-5 bg-gradient-to-r from-coral to-burgundy rounded-full flex items-center justify-center text-white text-xs mt-0.5">4</div>
+                <div>
+                  <p className="text-sm font-medium text-brand-800">Track your progress</p>
+                  <p className="text-xs text-brand-500">Move cards as you complete each topic</p>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="relative px-6 md:px-10 py-16 bg-gradient-to-b from-brand-50/50 to-white">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-brand-800 mb-2">Simple features,</h2>
+            <p className="text-lg bg-gradient-to-r from-coral via-rose to-burgundy bg-clip-text text-transparent font-medium">
+              just what you need
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {features.map((feature, i) => (
+              <div 
+                key={i} 
+                className={`group relative bg-gradient-to-br from-white to-brand-50 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-brand-100 hover:border-transparent`}
+              >
+                <div className={`absolute inset-0 ${feature.bg} rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
+                <div className="relative">
+                  <div className={`w-14 h-14 ${feature.iconBg} rounded-xl flex items-center justify-center mb-4 shadow-md group-hover:scale-110 transition-transform duration-300`}>
+                    <feature.icon className="text-white" size={24} />
+                  </div>
+                  <h3 className="text-xl font-semibold text-brand-800 mb-2">{feature.title}</h3>
+                  <p className="text-brand-600">{feature.description}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="relative px-6 py-16">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800 mb-2">
-              How it
-              <span className="bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent"> works</span>
-            </h2>
-            <p className="text-sm text-slate-600">Four simple steps to get started</p>
+      <section className="relative px-6 md:px-10 py-16">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-brand-800 mb-2">Get started in minutes</h2>
+            <p className="text-lg bg-gradient-to-r from-sunset via-coral to-rose bg-clip-text text-transparent font-medium">
+              Three simple steps
+            </p>
           </div>
           
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {steps.map((step) => (
-              <div key={step.number} className="text-center group">
-                <div className="w-12 h-12 mx-auto bg-gradient-to-br from-coral/10 to-rose/10 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                  <span className="text-lg font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">{step.number}</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {steps.map((item, i) => (
+              <div key={i} className="relative text-center group">
+                <div className="absolute inset-0 bg-gradient-to-r from-brand-100 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -m-4"></div>
+                <div className="relative">
+                  <div className={`w-16 h-16 mx-auto bg-gradient-to-br ${item.color} rounded-2xl flex items-center justify-center text-white font-bold text-2xl mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                    {item.step}
+                  </div>
+                  <h3 className="text-xl font-semibold text-brand-800 mb-2">{item.title}</h3>
+                  <p className="text-brand-600">{item.desc}</p>
+                  
+                  {/* Connector line */}
+                  {i < steps.length - 1 && (
+                    <div className="hidden md:block absolute top-8 -right-4 w-8 h-0.5 bg-gradient-to-r from-coral/50 to-rose/50"></div>
+                  )}
                 </div>
-                <div className="text-sm font-semibold text-slate-700 mb-1">{step.title}</div>
-                <div className="text-xs text-slate-500">{step.description}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section className="relative px-6 py-12">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-800 mb-2">
-              Everything you
-              <span className="bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent"> need</span>
-            </h2>
-            <p className="text-sm text-slate-600">Simple features for modern teams</p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((feature, index) => (
-              <div 
-                key={index} 
-                className="group relative bg-white/80 backdrop-blur-sm p-6 rounded-2xl border border-slate-200/50 hover:border-transparent transition-all duration-300 hover:shadow-xl"
+      {/* CTA */}
+      <section className="relative px-6 md:px-10 py-16">
+        <div className="max-w-3xl mx-auto text-center">
+          <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-r from-coral via-rose to-burgundy rounded-3xl blur-xl opacity-30"></div>
+            <div className="relative bg-gradient-to-br from-coral via-rose to-burgundy rounded-3xl p-12 shadow-2xl">
+              <h2 className="text-3xl font-bold text-white mb-2">Start organizing your work</h2>
+              <p className="text-white/90 text-lg mb-6">Free • No credit card needed</p>
+              
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 px-8 py-4 bg-white text-coral font-medium rounded-xl hover:shadow-xl hover:shadow-white/30 transition-all text-lg group"
               >
-                <div className={`absolute inset-0 ${feature.color} rounded-2xl opacity-0 group-hover:opacity-10 transition-opacity duration-300`}></div>
-                
-                <div className={`relative w-12 h-12 ${feature.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-md`}>
-                  <feature.icon className="text-white" size={20} />
-                </div>
-                
-                <h3 className="text-base font-bold text-slate-800 mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Simple CTA */}
-      <section className="relative px-6 py-16">
-        <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-gradient-to-br from-coral/5 via-rose/5 to-burgundy/5 rounded-3xl p-10 border border-coral/10">
-            <h2 className="text-2xl font-bold text-slate-800 mb-2">
-              Start organizing your work
-            </h2>
-            <p className="text-sm text-slate-600 mb-6">
-              For students, office teams, and personal projects
-            </p>
-            
-            <Link
-              to="/register"
-              className="group inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-coral to-rose text-white font-semibold rounded-xl hover:shadow-xl hover:shadow-coral/30 transition-all duration-300 text-sm"
-            >
-              Create free account
-              <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
-            </Link>
-            
-            <p className="text-xs text-slate-400 mt-4">
-              Max 20 boards • 6 columns per board • 50 tasks per column
-            </p>
+                Create free account
+                <ArrowRight className="group-hover:translate-x-1 transition-transform" size={20} />
+              </Link>
+              
+              <p className="text-white/80 text-sm mt-6">
+                Max 3 boards • 5 columns per board • 10 tasks per column
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="relative px-6 py-6 border-t border-coral/10 bg-white/50">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 bg-gradient-to-br from-coral to-rose rounded-lg flex items-center justify-center shadow-sm">
-                <Sparkles className="text-white" size={14} />
-              </div>
-              <span className="text-sm font-bold bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">TaskFlow</span>
+      <footer className="relative px-6 md:px-10 py-8 border-t border-brand-100 bg-gradient-to-b from-white to-brand-50">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-coral via-rose to-burgundy rounded-lg flex items-center justify-center shadow-md">
+              <Sparkles className="text-white" size={14} />
             </div>
-            
-            <div className="flex items-center gap-6">
-              <Link to="/privacy" className="text-xs text-slate-500 hover:text-coral transition-colors">
-                Privacy
-              </Link>
-              <Link to="/terms" className="text-xs text-slate-500 hover:text-coral transition-colors">
-                Terms
-              </Link>
-              <Link to="/contact" className="text-xs text-slate-500 hover:text-coral transition-colors">
-                Contact
-              </Link>
-            </div>
-            
-            <div className="text-xs text-slate-400">
-              © 2024 TaskFlow
-            </div>
+            <span className="text-sm font-medium bg-gradient-to-r from-coral to-rose bg-clip-text text-transparent">Agile Flow</span>
           </div>
+          <div className="flex gap-6">
+            <Link to="/privacy" className="text-sm text-brand-500 hover:text-coral transition-colors">Privacy</Link>
+            <Link to="/terms" className="text-sm text-brand-500 hover:text-rose transition-colors">Terms</Link>
+            <Link to="/contact" className="text-sm text-brand-500 hover:text-burgundy transition-colors">Contact</Link>
+          </div>
+          <div className="text-sm text-brand-400">© 2024</div>
         </div>
       </footer>
     </div>
