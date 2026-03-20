@@ -404,27 +404,29 @@ export const BoardView = () => {
                       >
                         <Plus size={15} />
                       </button>
-                      {/* 3-dot column menu */}
-                      <div className="relative" ref={openColumnMenuId === column.id ? columnMenuRef : null}>
-                        <button
-                          onClick={() => setOpenColumnMenuId(openColumnMenuId === column.id ? null : column.id)}
-                          className="p-1.5 text-brand-300 hover:text-brand-600 hover:bg-white rounded-lg transition-all duration-200"
-                          title="Column options"
-                        >
-                          <MoreVertical size={14} />
-                        </button>
-                        {openColumnMenuId === column.id && (
-                          <div className="absolute right-0 top-8 z-50 bg-white border border-brand-100 rounded-xl shadow-xl py-1 min-w-[160px]">
-                            <button
-                              onClick={() => handleDeleteColumn(column.id, column.name)}
-                              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                            >
-                              <span className="text-base leading-none">🗑</span>
-                              Delete column
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                      {/* 3-dot column menu - only for custom columns */}
+                      {!isDefaultColumn(column.name) && (
+                        <div className="relative" ref={openColumnMenuId === column.id ? columnMenuRef : null}>
+                          <button
+                            onClick={() => setOpenColumnMenuId(openColumnMenuId === column.id ? null : column.id)}
+                            className="p-1.5 text-brand-300 hover:text-brand-600 hover:bg-white rounded-lg transition-all duration-200"
+                            title="Column options"
+                          >
+                            <MoreVertical size={14} />
+                          </button>
+                          {openColumnMenuId === column.id && (
+                            <div className="absolute right-0 top-8 z-50 bg-white border border-brand-100 rounded-xl shadow-xl py-1 min-w-[160px]">
+                              <button
+                                onClick={() => handleDeleteColumn(column.id, column.name)}
+                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                              >
+                                <span className="text-base leading-none">🗑</span>
+                                Delete column
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
