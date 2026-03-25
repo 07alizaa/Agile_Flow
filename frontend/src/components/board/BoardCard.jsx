@@ -1,8 +1,8 @@
-import { Trash2, ExternalLink, Settings } from 'lucide-react';
+import { Trash2, ExternalLink, Star } from 'lucide-react';
 
 import { Link } from 'react-router-dom';
 
-export const BoardCard = ({ board, onDelete, onEdit }) => {
+export const BoardCard = ({ board, onDelete, onEdit, isFavorited, onToggleFavorite }) => {
 
   return (
     <div className="group relative bg-white/90 backdrop-blur-sm p-6 rounded-2xl border-2 border-coral/10 hover:border-coral/30 hover:shadow-xl hover:shadow-coral/10 transition-all duration-300">
@@ -24,12 +24,14 @@ export const BoardCard = ({ board, onDelete, onEdit }) => {
             <button
               onClick={(e) => {
                 e.preventDefault();
-                onEdit();
+                onToggleFavorite(board.id);
               }}
-              className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
-              title="Edit Board"
+              className={`p-2 rounded-lg transition-all ${isFavorited 
+                ? 'text-amber-400 bg-amber-400/10 hover:bg-amber-400/20' 
+                : 'text-slate-400 hover:text-amber-400 hover:bg-amber-400/10'}`}
+              title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
             >
-              <Settings className="w-4 h-4" />
+              <Star size={16} fill={isFavorited ? 'currentColor' : 'none'} />
             </button>
             <button
               onClick={(e) => {

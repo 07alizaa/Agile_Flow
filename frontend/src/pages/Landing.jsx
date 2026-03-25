@@ -362,7 +362,7 @@ export const Landing = () => {
             <Link to="/terms" className="text-sm text-brand-500 hover:text-rose transition-colors">Terms</Link>
             <Link to="/contact" className="text-sm text-brand-500 hover:text-burgundy transition-colors">Contact</Link>
           </div>
-          <div className="text-sm text-brand-400">© 2024</div>
+          <div className="text-sm text-brand-400">© 2026 Agile Flow</div>
         </div>
       </footer>
     </div>

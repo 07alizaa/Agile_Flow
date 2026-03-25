@@ -9,7 +9,9 @@ import {
   Plus,
   MoreVertical,
   Layout,
-  TrendingUp
+  TrendingUp,
+  GripVertical,
+  Edit
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -25,8 +27,10 @@ export const BoardView = () => {
 
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isColumnModalOpen, setIsColumnModalOpen] = useState(false);
+  const [isEditColumnModalOpen, setIsEditColumnModalOpen] = useState(false);
   const [activeTask, setActiveTask] = useState(null);
   const [defaultColumnId, setDefaultColumnId] = useState(null);
+  const [editingColumn, setEditingColumn] = useState(null);
 
   const [newColumnName, setNewColumnName] = useState('');
   const [newColumnDescription, setNewColumnDescription] = useState('');
@@ -35,6 +39,10 @@ export const BoardView = () => {
   // 3-dot column menu
   const [openColumnMenuId, setOpenColumnMenuId] = useState(null);
   const columnMenuRef = useRef(null);
+
+  // Drag and drop state
+  const [draggedColumnId, setDraggedColumnId] = useState(null);
+  const [dragOverColumnId, setDragOverColumnId] = useState(null);
 
   // Close column menu when clicking outside
   useEffect(() => {
@@ -50,6 +58,7 @@ export const BoardView = () => {
   // Default column names (created automatically with every board)
   const DEFAULT_COLUMN_NAMES = ['to do', 'in progress', 'completed'];
   const CUSTOM_COLUMN_LIMIT = 2;
+  const MAX_TASKS_PER_COLUMN = 10;
 
   const isDefaultColumn = (name) =>
     DEFAULT_COLUMN_NAMES.some(d => name.toLowerCase().includes(d));
@@ -140,6 +149,13 @@ export const BoardView = () => {
   };
 
   const handleOpenCreateTask = (columnId) => {
+    if (columnId) {
+      const columnTasks = tasks.filter(t => t.column_id === columnId);
+      if (columnTasks.length >= MAX_TASKS_PER_COLUMN) {
+        alert(`This column has reached the maximum of ${MAX_TASKS_PER_COLUMN} tasks. Remove some tasks to add more.`);
+        return;
+      }
+    }
     setActiveTask(null);
     setDefaultColumnId(columnId || (columns.length > 0 ? columns[0].id : null));
     setIsTaskModalOpen(true);
@@ -280,6 +296,93 @@ export const BoardView = () => {
     }
   };
 
+  // Edit column - open modal for custom columns
+  const handleEditColumn = (column) => {
+    setEditingColumn(column);
+    setNewColumnName(column.name);
+    setNewColumnDescription(column.description || '');
+    setIsEditColumnModalOpen(true);
+    setOpenColumnMenuId(null);
+  };
+
+  // Save edited column
+  const handleSaveColumnEdit = async (e) => {
+    e.preventDefault();
+    if (!newColumnName.trim()) return;
+
+    setSubmittingColumn(true);
+    try {
+      await API.put(`/columns/${editingColumn.id}`, {
+        name: newColumnName,
+        description: newColumnDescription
+      });
+      setIsEditColumnModalOpen(false);
+      setEditingColumn(null);
+      setNewColumnName('');
+      setNewColumnDescription('');
+      fetchBoardData();
+    } catch (error) {
+      console.error('Failed to update column', error);
+    } finally {
+      setSubmittingColumn(false);
+    }
+  };
+
+  // Drag and drop handlers for reordering columns
+  const handleDragStart = (columnId) => {
+    setDraggedColumnId(columnId);
+  };
+
+  const handleDragOver = (e, columnId) => {
+    e.preventDefault();
+    if (draggedColumnId && draggedColumnId !== columnId) {
+      setDragOverColumnId(columnId);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setDragOverColumnId(null);
+  };
+
+  const handleDrop = async (e, targetColumnId) => {
+    e.preventDefault();
+    setDragOverColumnId(null);
+
+    if (!draggedColumnId || draggedColumnId === targetColumnId) return;
+
+    const draggedIndex = columns.findIndex(c => c.id === draggedColumnId);
+    const targetIndex = columns.findIndex(c => c.id === targetColumnId);
+
+    if (draggedIndex === -1 || targetIndex === -1) return;
+
+    // Create new columns array with reordered columns
+    const newColumns = [...columns];
+    const [draggedColumn] = newColumns.splice(draggedIndex, 1);
+    newColumns.splice(targetIndex, 0, draggedColumn);
+
+    // Update local state immediately for smooth UI
+    setColumns(newColumns);
+
+    // Update positions on backend
+    try {
+      const updatePromises = newColumns.map((col, index) =>
+        API.put(`/columns/${col.id}`, { position: index + 1 })
+      );
+      await Promise.all(updatePromises);
+    } catch (error) {
+      console.error('Failed to update column positions', error);
+      // Revert to original order on error
+      fetchBoardData();
+    } finally {
+      setDraggedColumnId(null);
+    }
+  };
+
+  const handleDragEnd = () => {
+    setDraggedColumnId(null);
+    setDragOverColumnId(null);
+  };
+
   if (loading) return (
     <div className="h-screen flex items-center justify-center bg-gradient-to-br from-cream/20 via-white to-sunset/10">
       <div className="relative">
@@ -370,11 +473,21 @@ export const BoardView = () => {
             const progressPct = columnTasks.length > 0
               ? Math.round((completedCount / columnTasks.length) * 100)
               : 0;
+            const isCustom = !isDefaultColumn(column.name);
+            const isDragging = draggedColumnId === column.id;
+            const isDragOver = dragOverColumnId === column.id;
+            const isColumnFull = columnTasks.length >= MAX_TASKS_PER_COLUMN;
 
             return (
               <div
                 key={column.id}
-                className={`flex-shrink-0 w-[300px] flex flex-col bg-white rounded-2xl border ${theme.border} shadow-md hover:shadow-lg transition-shadow duration-200`}
+                draggable={true}
+                onDragStart={() => handleDragStart(column.id)}
+                onDragOver={(e) => handleDragOver(e, column.id)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => handleDrop(e, column.id)}
+                onDragEnd={handleDragEnd}
+                className={`flex-shrink-0 w-[300px] flex flex-col bg-white rounded-2xl border ${theme.border} shadow-md hover:shadow-lg transition-all duration-200 cursor-grab hover:cursor-grab ${isDragging ? 'opacity-50' : ''} ${isDragOver && draggedColumnId ? 'ring-2 ring-coral border-coral' : ''}`}
                 style={{ maxHeight: 'calc(100vh - 180px)' }}
               >
                 {/* Colored accent bar at top */}
@@ -384,6 +497,9 @@ export const BoardView = () => {
                 <div className={`${theme.headerBg} px-3 pt-3 pb-2.5`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex-shrink-0 text-brand-300 hover:text-brand-600 cursor-grab active:cursor-grabbing">
+                        <GripVertical size={14} />
+                      </div>
                       <h3 className="font-bold text-brand-800 text-sm truncate">
                         {column.name}
                       </h3>
@@ -395,12 +511,17 @@ export const BoardView = () => {
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${theme.badgeBg} ${theme.badgeText}`}>
-                        {columnTasks.length}
+                        {columnTasks.length}/{MAX_TASKS_PER_COLUMN}
                       </span>
                       <button
                         onClick={() => handleOpenCreateTask(column.id)}
-                        className={`p-1.5 text-brand-300 ${theme.addBtn} hover:bg-white rounded-lg transition-all duration-200`}
-                        title="Add task"
+                        disabled={isColumnFull}
+                        className={`p-1.5 rounded-lg transition-all duration-200 ${
+                          isColumnFull 
+                            ? 'text-brand-200 cursor-not-allowed opacity-50' 
+                            : `text-brand-300 ${theme.addBtn} hover:bg-white`
+                        }`}
+                        title={isColumnFull ? `Maximum ${MAX_TASKS_PER_COLUMN} tasks reached` : "Add task"}
                       >
                         <Plus size={15} />
                       </button>
@@ -416,6 +537,13 @@ export const BoardView = () => {
                           </button>
                           {openColumnMenuId === column.id && (
                             <div className="absolute right-0 top-8 z-50 bg-white border border-brand-100 rounded-xl shadow-xl py-1 min-w-[160px]">
+                              <button
+                                onClick={() => handleEditColumn(column)}
+                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-blue-600 hover:bg-blue-50 transition-colors"
+                              >
+                                <Edit size={14} />
+                                Edit column
+                              </button>
                               <button
                                 onClick={() => handleDeleteColumn(column.id, column.name)}
                                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
@@ -480,7 +608,13 @@ export const BoardView = () => {
                 <div className="px-3 pb-3 pt-1 border-t border-brand-100">
                   <button
                     onClick={() => handleOpenCreateTask(column.id)}
-                    className={`w-full py-1.5 flex items-center justify-center gap-1.5 text-xs text-brand-400 font-medium border border-dashed border-brand-200 rounded-lg hover:bg-brand-50 ${theme.addBtn} hover:border-brand-300 transition-all duration-200`}
+                    disabled={isColumnFull}
+                    className={`w-full py-1.5 flex items-center justify-center gap-1.5 text-xs font-medium border border-dashed rounded-lg transition-all duration-200 ${
+                      isColumnFull
+                        ? 'text-brand-200 border-brand-150 bg-brand-50/50 cursor-not-allowed opacity-60'
+                        : `text-brand-400 border-brand-200 hover:bg-brand-50 ${theme.addBtn} hover:border-brand-300`
+                    }`}
+                    title={isColumnFull ? `Maximum ${MAX_TASKS_PER_COLUMN} tasks reached` : "Add task"}
                   >
                     <Plus size={12} /> Add task
                   </button>
@@ -572,6 +706,60 @@ export const BoardView = () => {
               variant="secondary"
               className="flex-1"
               onClick={() => setIsColumnModalOpen(false)}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Edit Column Modal */}
+      <Modal
+        isOpen={isEditColumnModalOpen}
+        onClose={() => {
+          setIsEditColumnModalOpen(false);
+          setEditingColumn(null);
+          setNewColumnName('');
+          setNewColumnDescription('');
+        }}
+        title="Edit Column"
+      >
+        <form onSubmit={handleSaveColumnEdit} className="space-y-6">
+          <div>
+            <label className="block text-sm font-semibold text-brand-700 mb-3">Column Name</label>
+            <input
+              type="text"
+              placeholder="Column name"
+              className="w-full px-4 py-3.5 border-2 border-brand-100 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/10 focus:border-coral/50 transition-all duration-300 bg-white text-brand-800"
+              value={newColumnName}
+              onChange={(e) => setNewColumnName(e.target.value)}
+              required
+              autoFocus
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-brand-700 mb-3">Description</label>
+            <textarea
+              placeholder="Describe this column..."
+              className="w-full px-4 py-3.5 border-2 border-brand-100 rounded-xl focus:outline-none focus:ring-4 focus:ring-coral/10 focus:border-coral/50 transition-all duration-300 min-h-[100px] resize-none bg-white text-brand-800"
+              value={newColumnDescription}
+              onChange={(e) => setNewColumnDescription(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-3 pt-4 border-t border-brand-100">
+            <Button type="submit" className="flex-1" loading={submittingColumn}>
+              Save Changes
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="flex-1"
+              onClick={() => {
+                setIsEditColumnModalOpen(false);
+                setEditingColumn(null);
+                setNewColumnName('');
+                setNewColumnDescription('');
+              }}
             >
               Cancel
             </Button>

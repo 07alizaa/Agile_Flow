@@ -1,7 +1,6 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid,
-  Settings,
   LogOut,
   Plus,
   Home,
@@ -10,14 +9,27 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useState } from 'react';
 
 export const Sidebar = ({ boards, onCreateBoard }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
+    logout();
+    navigate('/login');
+  };
 
   const menuItems = [
     { icon: Home, label: 'Home', path: '/boards' },
-    { icon: Star, label: 'Starred', path: '#' },
+    { icon: Star, label: 'Starred', path: '/boards?view=starred' },
     { icon: Clock, label: 'Recent', path: '#' },
   ];
 
@@ -45,19 +57,25 @@ export const Sidebar = ({ boards, onCreateBoard }) => {
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
         <nav className="space-y-1 mb-8">
-          {menuItems.map((item) => (
-            <Link
-              key={item.label}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${location.pathname === item.path
-                  ? 'bg-gradient-to-r from-coral to-rose text-white shadow-lg shadow-coral/30'
-                  : 'text-slate-600 hover:bg-white/80 hover:text-coral'
-                }`}
-            >
-              <item.icon size={20} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
+          {menuItems.map((item) => {
+            const isActive = item.label === 'Starred' 
+              ? location.pathname === '/boards' && location.search === '?view=starred'
+              : location.pathname === item.path && !location.search;
+            
+            return (
+              <Link
+                key={item.label}
+                to={item.path}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${isActive
+                    ? 'bg-gradient-to-r from-coral to-rose text-white shadow-lg shadow-coral/30'
+                    : 'text-slate-600 hover:bg-white/80 hover:text-coral'
+                  }`}
+              >
+                <item.icon size={20} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="mb-4">
@@ -91,18 +109,38 @@ export const Sidebar = ({ boards, onCreateBoard }) => {
 
       {/* Footer */}
       <div className="p-4 border-t border-coral/10 space-y-2 bg-white/50">
-        <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-white hover:text-coral transition-all font-semibold">
-          <Settings size={20} />
-          <span>Settings</span>
-        </button>
         <button
-          onClick={logout}
+          onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-rose hover:bg-rose/10 transition-all font-semibold"
         >
           <LogOut size={20} />
           <span>Logout</span>
         </button>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-slate-900">Confirm Logout</h3>
+            <p className="text-slate-600 text-sm">Are you sure you want to logout? You'll need to login again to access your boards.</p>
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 px-4 py-2.5 rounded-lg border-2 border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmLogout}
+                className="flex-1 px-4 py-2.5 rounded-lg bg-gradient-to-r from-coral to-rose text-white font-semibold hover:shadow-lg hover:shadow-coral/30 transition-all"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </aside>
   );
 };
